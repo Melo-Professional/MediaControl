@@ -5,12 +5,12 @@
  * @author Melo (melo@meloprofessional.com)
  * @date 2026/09/05
  * @releasedate 2026/08/24
- * @version 1.1.0.0
+ * @version 1.1.0.1
  ***********************************************************************/
 
 AppName := "Media Control"
 ;@Ahk2Exe-Let U_AppName = %A_PriorLine%
-AppVersion := "1.1.0.0"
+AppVersion := "1.1.0.1"
 ;@Ahk2Exe-Let U_Version = %A_PriorLine%
 AppDescription := "A Controller for current media playing, actions from tray icon and a beautiful popup with Artwork."
 ;@Ahk2Exe-AddResource .\resources\play.png, 209
@@ -496,8 +496,8 @@ ToggleMediaGUI() {
 		if ( OSDGeneral.IsVisible || OSDVolume.IsVisible || OSDGeneralSlim.IsVisible || OSDVolumeSlim.IsVisible )
 			return
 
-;		MyGui.Move(spawnX, spawnY)
-		DllCall("User32\SetWindowPos", "Ptr", MyGui.Hwnd, "Ptr", -1, "Int", spawnX, "Int", spawnY, "Int", w, "Int", h, "UInt", 0x0050)
+		MyGui.Move(spawnX, spawnY)
+;		DllCall("User32\SetWindowPos", "Ptr", MyGui.Hwnd, "Ptr", -1, "Int", spawnX, "Int", spawnY, "Int", w, "Int", h, "UInt", 0x0050)
 
 	} else {
 		MyGui.Hide()
@@ -519,7 +519,8 @@ ShowMediaGUI() {
 	if ( OSDGeneral.IsVisible || OSDVolume.IsVisible || OSDGeneralSlim.IsVisible || OSDVolumeSlim.IsVisible )
 		return
 
-	DllCall("User32\SetWindowPos", "Ptr", MyGui.Hwnd, "Ptr", -1, "Int", spawnX, "Int", spawnY, "Int", w, "Int", h, "UInt", 0x0050)
+;	DllCall("User32\SetWindowPos", "Ptr", MyGui.Hwnd, "Ptr", -1, "Int", spawnX, "Int", spawnY, "Int", w, "Int", h, "UInt", 0x0050)
+	MyGui.Move(spawnX, spawnY)
 	ShowingGui := true
 }
 
