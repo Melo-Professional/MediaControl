@@ -3,14 +3,14 @@
 /************************************************************************
  * @description A Controller for current media playing, actions from tray icon and a beautiful popup with Artwork.
  * @author Melo (melo@meloprofessional.com)
- * @date 2026/09/03
+ * @date 2026/09/05
  * @releasedate 2026/08/24
- * @version 1.0.0.134
+ * @version 1.1.0.0
  ***********************************************************************/
 
 AppName := "Media Control"
 ;@Ahk2Exe-Let U_AppName = %A_PriorLine%
-AppVersion := "1.0.0.134"
+AppVersion := "1.1.0.0"
 ;@Ahk2Exe-Let U_Version = %A_PriorLine%
 AppDescription := "A Controller for current media playing, actions from tray icon and a beautiful popup with Artwork."
 ;@Ahk2Exe-AddResource .\resources\play.png, 209
@@ -161,28 +161,18 @@ TrayHandler.HoverDelay					:= 1000
 ;TrayHandler.LeaveDelay					:= 200
 TrayHandler.OnHover						:= (*) => ShowMediaGUI()
 TrayHandler.OnLeave						:= (*) => TrayLeave()
-
-;TrayHandler.OnLeftClick					:= (*) => PlayPause()
-;TrayHandler.OnRightClick				:= (*) => A_TrayMenu.Show()
-;TrayHandler.OnDoubleClick				:= (*) => PreviousTrack()
-;TrayHandler.OnRightDoubleClick			:= (*) => NextTrack()
-;TrayHandler.OnMiddleClick				:= (*) => OpenCurrentPlayer()
-;TrayHandler.OnMiddleDoubleClick			:= (*) => MuteUnmute()
-;TrayHandler.OnWheelUp					:= (*) => Volume_Up()
-;TrayHandler.OnWheelDown					:= (*) => Volume_Down()
-
-TrayHandler.OnLeftClick         := (*) => RunTrayAction(General.OnLeftClick)
-TrayHandler.OnRightClick        := (*) => RunTrayAction(General.OnRightClick)
-TrayHandler.OnLeftDoubleClick   := (*) => RunTrayAction(General.OnLeftDoubleClick)
-TrayHandler.OnRightDoubleClick  := (*) => RunTrayAction(General.OnRightDoubleClick)
-TrayHandler.OnMiddleClick       := (*) => RunTrayAction(General.OnMiddleClick)
-TrayHandler.OnMiddleDoubleClick := (*) => RunTrayAction(General.OnMiddleDoubleClick)
-TrayHandler.OnWheelUp           := (*) => RunTrayAction(General.OnWheelUp)
-TrayHandler.OnWheelDown         := (*) => RunTrayAction(General.OnWheelDown)
+TrayHandler.OnLeftClick					:= (*) => RunTrayAction(General.OnLeftClick)
+TrayHandler.OnRightClick				:= (*) => RunTrayAction(General.OnRightClick)
+TrayHandler.OnLeftDoubleClick			:= (*) => RunTrayAction(General.OnLeftDoubleClick)
+TrayHandler.OnRightDoubleClick			:= (*) => RunTrayAction(General.OnRightDoubleClick)
+TrayHandler.OnMiddleClick				:= (*) => RunTrayAction(General.OnMiddleClick)
+TrayHandler.OnMiddleDoubleClick			:= (*) => RunTrayAction(General.OnMiddleDoubleClick)
+TrayHandler.OnWheelUp					:= (*) => RunTrayAction(General.OnWheelUp)
+TrayHandler.OnWheelDown					:= (*) => RunTrayAction(General.OnWheelDown)
 
 RunTrayAction(actionName) {
     if ActionMap.Has(actionName)
-        ActionMap[actionName]() ; Call the function reference
+        ActionMap[actionName]()
 }
 
 TrayLeave(*) {
@@ -418,7 +408,7 @@ Volume_Up() {
         SetCachedAppVolume(appName, newVol)
         VolSlider.Value := newVol
         VolText.Value := newVol
-		OSD_Volume( newVol, appName " Volume")
+		NotifyVolume( newVol, appName)
     }
 }
 
@@ -434,7 +424,7 @@ Volume_Down() {
         SetCachedAppVolume(appName, newVol)
         VolSlider.Value := newVol
         VolText.Value := newVol
-		OSD_Volume( newVol, appName " Volume")
+		NotifyVolume( newVol, appName)
     }
 }
 
@@ -458,7 +448,7 @@ MuteUnmute() {
         SetCachedAppVolume(appName, 0)
         VolSlider.Value := 0
         VolText.Value := "0"
-        OSD_General(imageMute, appName " Muted")
+        NotifyGeneral(imageMute, appName " Muted")
     } else {
         ; Restore saved volume, defaulting to 50 if muted initially or unrecorded
         restoreVol := AppSavedVolumes.Has(appName) ? AppSavedVolumes[appName] : 50
@@ -466,27 +456,27 @@ MuteUnmute() {
         SetCachedAppVolume(appName, restoreVol)
         VolSlider.Value := restoreVol
         VolText.Value := String(restoreVol)
-        OSD_General(imageUnmute, appName " Unmuted")
+        NotifyGeneral(imageUnmute, appName " Unmuted")
     }
 }
 
 PlayPause() {
-	MediaController.TogglePlayPause()
 	state := CurrentStatus.isPlaying ? imagePause : imagePlay
 	label := CurrentStatus.isPlaying ? "Pause" : "Play"
-	OSD_General( state, label)
+	NotifyGeneral( state, label)
+	MediaController.TogglePlayPause()
 ;	UpdateGuiDisplay()
 }
 
 PreviousTrack() {
 	MediaController.Previous()
-	OSD_General( imagePrevious, "Previous")
-	UpdateGuiDisplay()
+	NotifyGeneral( imagePrevious, "Previous")
+;	UpdateGuiDisplay()
 }
 
 NextTrack() {
 	MediaController.Next()
-	OSD_General( imageNext, "Next")
+	NotifyGeneral( imageNext, "Next")
 ;	UpdateGuiDisplay()
 }
 
@@ -498,12 +488,17 @@ ToggleMediaGUI() {
 	}
 
     if (!ShowingGui) {
-		;MyGui.Show("x-99999 y-99999 w300 h168 Hide NoActivate")
-		;MyGui.Show("x-99999 y-99999 w300 h238 Hide NoActivate")
+
 		MyGui.Show("x-99999 y-99999 w" MediaGUIWidth " Hide NoActivate")
 		UpdateGuiDisplay()
 		GuiAtTray(MyGui, TrayHandler,&spawnX, &spawnY, &w, &h)
-		MyGui.Move(spawnX, spawnY)
+
+		if ( OSDGeneral.IsVisible || OSDVolume.IsVisible || OSDGeneralSlim.IsVisible || OSDVolumeSlim.IsVisible )
+			return
+
+;		MyGui.Move(spawnX, spawnY)
+		DllCall("User32\SetWindowPos", "Ptr", MyGui.Hwnd, "Ptr", -1, "Int", spawnX, "Int", spawnY, "Int", w, "Int", h, "UInt", 0x0050)
+
 	} else {
 		MyGui.Hide()
 	}
@@ -520,8 +515,12 @@ ShowMediaGUI() {
 	MyGui.Show("x-99999 y-99999 w" MediaGUIWidth " Hide NoActivate")
 	UpdateGuiDisplay()
 	GuiAtTray(MyGui, TrayHandler,&spawnX, &spawnY, &w, &h)
-    DllCall("User32\SetWindowPos", "Ptr", MyGui.Hwnd, "Ptr", -1, "Int", spawnX, "Int", spawnY, "Int", w, "Int", h, "UInt", 0x0050)
-    ShowingGui := true
+
+	if ( OSDGeneral.IsVisible || OSDVolume.IsVisible || OSDGeneralSlim.IsVisible || OSDVolumeSlim.IsVisible )
+		return
+
+	DllCall("User32\SetWindowPos", "Ptr", MyGui.Hwnd, "Ptr", -1, "Int", spawnX, "Int", spawnY, "Int", w, "Int", h, "UInt", 0x0050)
+	ShowingGui := true
 }
 
 

@@ -92,7 +92,7 @@ CreateMediaGui() {
     MyGui.SetFont("s9 Norm q5", "Segoe UI")
     lightPalette := ["9333EA", "bbadc7", "8008f0"]
     darkPalette  := ["9333EA", "5A2A85", "a341ff"]
-    
+
     ;VolSlider := ModernSlider(MyGui, "x" ((MediaGUIWidth // 2) - (sliderwidth // 2)) " y" PosY " w" DPIScale(sliderwidth) " h40 +0x200", 100, 0, 100, OnSliderChange, "Auto", lightPalette, darkPalette)
     ;VolSlider := ModernSlider(MyGui, "x" ((MediaGUIWidth // 2) - (sliderwidth // 2)) " y" PosY + ((DPIScale(1) > 1) ? DPIScale(1) : 0) " w" sliderwidth " h40 +0x200", 100, 0, 100, OnSliderChange, "Auto", lightPalette, darkPalette)
     VolSlider := ModernSlider(MyGui, "x" ((MediaGUIWidth // 2) - (sliderwidth // 2)) " y" PosY " w" sliderwidth " h40 +0x200", 100, 0, 100, OnSliderChange, "Auto", lightPalette, darkPalette)

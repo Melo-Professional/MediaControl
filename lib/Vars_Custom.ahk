@@ -32,9 +32,9 @@ Global TriggerMap := Map(
 )
 
 Global ActionMap := Map(
-    "None",           (*) => false, ; Do nothing
+    "None",           (*) => false,
     "Play Pause",     PlayPause,
-    "App Menu",       (*) => A_TrayMenu.Show(), ; Fat arrow used for built-in methods
+    "App Menu",       (*) => A_TrayMenu.Show(),
     "Previous Track", PreviousTrack,
     "Next Track",     NextTrack,
     "Open Player",    OpenCurrentPlayer,
@@ -44,10 +44,10 @@ Global ActionMap := Map(
 )
 
 Global General := {
-    UseOSD:							true,
+    OSDTypeList:					["Normal", "Slim", "None"],
+    OSDType:						"Normal",
     MediaPopupArtWorkTypeList:		["Artwork framed", "Artwork full", "None"],
 	MediaPopupArtWorkType:			"Artwork full",
-;	TrayActionsList:				["None", 0, "Play Pause", PlayPause(), "App Menu", A_TrayMenu.Show(), "Previous Track", PreviousTrack(), "Next Track", NextTrack(), "Open Player", OpenCurrentPlayer(), "Mute Unmute", MuteUnmute(), "Volume Up", Volume_Up(), "Volume Down", Volume_Down()],
 	OnLeftClick: "Play Pause",
     OnRightClick: "App Menu",
     OnLeftDoubleClick: "Previous Track",
@@ -58,17 +58,13 @@ Global General := {
     OnWheelDown: "Volume Down"
 }
 
-
-;"General.OnLeftClick", "General.OnRightClick", "General.OnLeftDoubleClick", "General.OnRightDoubleClick", "General.OnMiddleClick", "General.OnMiddleDoubleClick", "General.OnWheelUp", "General.OnWheelDown" 
-
-
 ;@region INI
 SaveToINI := []
 SaveToINI.Push(
-				"General.UseOSD", "General.MediaPopUpArtWorkType", "General.OnLeftClick",
+				"General.MediaPopUpArtWorkType", "General.OnLeftClick",
 				"General.OnRightClick", "General.OnLeftDoubleClick", "General.OnRightDoubleClick",
 				"General.OnMiddleClick", "General.OnMiddleDoubleClick", "General.OnWheelUp",
-				"General.OnWheelDown", "General.HDR"
+				"General.OnWheelDown", "General.HDR", "General.OSDType"
 				)
 
 if App.HasOwnProp("GitHubRepo")

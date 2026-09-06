@@ -16,17 +16,35 @@ Menu_Custom() {
     MoreMenu := TrayMenu.HasProp("MoreMenu") ? TrayMenu.MoreMenu : ""
 
     TrayMenu.Insert("More", "Settings...", (*) => ShowSettingsGui())
-    TrayMenu.Insert("More", "Show OSD", OSDHandler)
 
-	OSDHandler(ItemName, ItemPos, MyMenu) {
-		Global General
+	OSDMenu := Menu()
+	A_TrayMenu.OSDMenu := OSDMenu
 
-		General.UseOSD := !General.UseOSD
-		(General.UseOSD = true) ? MyMenu.Check(ItemName) : MyMenu.Uncheck(ItemName)
+	for osdmode in General.OSDTypeList {
+		OSDMenu.Add(osdmode, OSDHandler)
 	}
 
-	(General.UseOSD = true) ? TrayMenu.Check("Show OSD") : TrayMenu.Uncheck("Show OSD")
+	OSDHandler(ItemName, ItemPos, MyMenu) {
+        Global General, MyGui
 
+        General.OSDType := ItemName
+        
+        ; Uncheck all items using the source array
+        for osdmode in General.OSDTypeList {
+            MyMenu.Uncheck(osdmode)
+        }
+        
+        ; Check the selected item
+        MyMenu.Check(ItemName)
+		SaveINI()
+
+		if General.OSDType != "None" {
+			NotifyGeneral( imagePlay, "OSD")
+		}
+    }
+
+	OSDMenu.Check(General.OSDType)
+    TrayMenu.Insert("More", "OSD", OSDMenu)
 
 	PopupMenu := Menu()
 	A_TrayMenu.PopupMenu := PopupMenu
@@ -52,7 +70,7 @@ Menu_Custom() {
 		MyGui := ""
 		CreateMediaGui()
 
-		if General.MediaPopupArtWorkType != "none" {
+		if General.MediaPopupArtWorkType != "None" {
 			Sleep(500)
 			ShowMediaGUI()
 		}
@@ -61,6 +79,7 @@ Menu_Custom() {
 	PopupMenu.Check(General.MediaPopupArtWorkType)
 
     TrayMenu.Insert("More", "Media Popup", PopupMenu)
+    TrayMenu.Insert("More")
 
 
 
