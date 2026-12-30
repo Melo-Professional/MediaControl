@@ -3,14 +3,14 @@
 /************************************************************************
  * @description A Controller for current media playing, actions from tray icon and a beautiful popup with Artwork.
  * @author Melo (melo@meloprofessional.com)
- * @date 2026/09/14
+ * @date 2026/12/30
  * @releasedate 2026/08/24
- * @version 1.1.0.5
+ * @version 1.1.0.505
  ***********************************************************************/
 
 AppName := "Media Control"
 ;@Ahk2Exe-Let U_AppName = %A_PriorLine%
-AppVersion := "1.1.0.5"
+AppVersion := "1.1.0.505"
 ;@Ahk2Exe-Let U_Version = %A_PriorLine%
 AppDescription := "A Controller for current media playing, actions from tray icon and a beautiful popup with Artwork."
 ;@Ahk2Exe-AddResource .\resources\play.png, 209
@@ -24,7 +24,7 @@ AppDescription := "A Controller for current media playing, actions from tray ico
 ;@Ahk2Exe-AddResource .\resources\plus.png, 217
 ;@endregion
 
-_bkpMode := "AppVersionAndMinutes"
+;_bkpMode := "AppVersionAndMinutes"
 ;_bkpMinutesThreshold := 5
 
 ;@region Directives
@@ -107,7 +107,7 @@ IsSet(StartAutoUpdater) ? StartAutoUpdater() : 0
 ;F1:: PlayPause()
 ;F2:: PreviousTrack()
 ;F3:: NextTrack()
-F4:: ToggleMediaGUI()
+;F4:: ToggleMediaGUI()
 ;F6:: {
 ;    global MediaController
 ;    sessions := MediaController.GetAvailableSessions()
@@ -496,10 +496,16 @@ ToggleMediaGUI() {
 		if ( OSDGeneral.IsVisible || OSDVolume.IsVisible || OSDGeneralSlim.IsVisible || OSDVolumeSlim.IsVisible )
 			return
 
-		DllCall("User32\SetWindowPos", "Ptr", MyGui.Hwnd, "Ptr", -1, "Int", spawnX, "Int", spawnY, "Int", w, "Int", h, "UInt", 0x0050)
 ;		MyGui.Move(spawnX, spawnY)
 ;		DllCall("User32\SetWindowPos", "Ptr", MyGui.Hwnd, "Ptr", -1, "Int", 0, "Int", 0, "Int", 0, "Int", 0, "UInt", 0x0013)
-
+		;DllCall("User32\SetWindowPos", "Ptr", MyGui.Hwnd, "Ptr", -1, "Int", spawnX, "Int", spawnY, "Int", w, "Int", h, "UInt", 0x0050)
+		DllCall("User32\SetWindowPos", 
+			"Ptr", MyGui.Hwnd,                    ; hWnd: Window handle
+			"Ptr", -1,                            ; hWndInsertAfter: HWND_TOPMOST (-1) [Always-On-Top]
+			"Int", spawnX, "Int", spawnY,         ; X, Y: New position coordinates
+			"Int", w, "Int", h,                   ; cx, cy: New width and height
+			"UInt", 0x0010 | 0x0040               ; 0x0010 SWP_NOACTIVATE | 0x0040 SWP_SHOWWINDOW
+		)
 	} else {
 		MyGui.Hide()
 	}
@@ -520,9 +526,16 @@ ShowMediaGUI() {
 	if ( OSDGeneral.IsVisible || OSDVolume.IsVisible || OSDGeneralSlim.IsVisible || OSDVolumeSlim.IsVisible )
 		return
 
-	DllCall("User32\SetWindowPos", "Ptr", MyGui.Hwnd, "Ptr", -1, "Int", spawnX, "Int", spawnY, "Int", w, "Int", h, "UInt", 0x0050)
 ;	MyGui.Move(spawnX, spawnY)
 ;	DllCall("User32\SetWindowPos", "Ptr", MyGui.Hwnd, "Ptr", -1, "Int", 0, "Int", 0, "Int", 0, "Int", 0, "UInt", 0x0013)
+;	DllCall("User32\SetWindowPos", "Ptr", MyGui.Hwnd, "Ptr", -1, "Int", spawnX, "Int", spawnY, "Int", w, "Int", h, "UInt", 0x0050)
+	DllCall("User32\SetWindowPos", 
+			"Ptr", MyGui.Hwnd,                    ; hWnd: Window handle
+			"Ptr", -1,                            ; hWndInsertAfter: HWND_TOPMOST (-1) [Always-On-Top]
+			"Int", spawnX, "Int", spawnY,         ; X, Y: New position coordinates
+			"Int", w, "Int", h,                   ; cx, cy: New width and height
+			"UInt", 0x0010 | 0x0040               ; 0x0010 SWP_NOACTIVATE | 0x0040 SWP_SHOWWINDOW
+		)
 	ShowingGui := true
 }
 
